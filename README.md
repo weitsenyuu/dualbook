@@ -2,22 +2,26 @@
 
 [開啟互動作品集](https://weitsenyuu.github.io/dualbook/) · [English demo](https://weitsenyuu.github.io/dualbook/?lang=en)
 
-買進一張，零股買盤只剩 650 股，接下來會發生什麼？我把自己在手機上比價、等單和核對成交的經驗，整理成可以親手操作的交易系統案例。
+我在手機上交易台股時，總得在整股與零股兩個畫面之間切換。就算看見價差，願意出到我底價的人，也未必買得下整張。雙盤從這個問題開始，逐步整合行情、委託和成交核對。
 
-## 一分鐘體驗
+## 親手試一筆
 
-1. 在雙五檔選取兩個價格，切換整股與零股的買賣方向，觀察每股價差。
-2. 在「成交掃賣」按「整股全部成交」，再選「僅成交 10 股，撤餘」。將 29.40 的買量改成 1,300 股，讀取新買盤，檢查為何最多只能再送 990 股。
-3. 在「接著賣／買」模擬只成交 499 股，再讓原單全成。模擬斷線並查回原單，觀察委託狀態。
-4. 在排隊估算中讓行情失準，再到八日試算切換費用假設，觀察日損益和累計曲線的差異。
+1. [看實績](https://weitsenyuu.github.io/dualbook/#results)　拖動圖表或用方向鍵，逐日比較成交量與配對淨收益。也能展開全部日期。
+2. [比價](https://weitsenyuu.github.io/dualbook/#market)　上方整股、下方零股，最佳報價在中間相遇。選取兩盤價位，再按中線切換方向。
+3. [買完分批賣](https://weitsenyuu.github.io/dualbook/#sim)　看完整示範，或自己一步步操作。掛賣 650 股，只有 10 股成交，手上的股票還有多少？
+4. 在「接著賣／買」讓原單只成交 499 股，再試試斷線。到「排隊估算」觀察前方數量變化。
 
-交易成果僅列 2026 年 10 月 12 日至 12 月 29 日、同日有買賣配對且有估值的彙總。配對淨收益已扣估計費稅，涵蓋手動及程式輔助操作。模擬情境及八日曲線全為合成資料。本站沒有下單功能。
+## 數字從哪來
+
+交易圖表包含有估值的同日配對日，按台北時間每日 16:30 檢查更新，20:30 複核。主機離線或核對失敗保留上次結果，登入後補查。無新配對日只推進核對日期。累計線按每日估值加總，歷史日表取整會和全期精度產生小額差異。
+
+公開資料欄位為核對日期、全期配對淨收益估計（分）、單邊配對股數與每日三欄彙總（日期、雙向成交股數、配對淨收益估計分）。收益已扣估計費稅，含手動與輔助操作，排除未配對部位。體驗使用虛構行情和委託，八日成本試算也與實績獨立。
 
 ## English
 
 DualBook is a product case study exploring how I designed a mobile trading desk for Taiwan’s board-lot and odd-lot markets. Select prices in the two books, trigger partial fills, interrupt an order and reconcile the remaining volume. The project timeline explains the decisions and the checks behind them.
 
-The results section shows period-level aggregates across manual and assisted trading, net of estimated fees and tax. All interactive scenarios and the eight-day chart are fictional. The demo runs locally in the browser and cannot place orders.
+The results section shows daily volumes, matched net estimates and period totals across manual and assisted trading, net of estimated fees and tax. The report is checked daily at 16:30 and 20:30 Taipei time. All trading scenarios and the eight-day chart are fictional. The demo runs locally in the browser and cannot place orders.
 
 ## Development
 

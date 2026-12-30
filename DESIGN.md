@@ -3,13 +3,13 @@ version: alpha
 name: DualBook
 description: 給面試官操作的雙市場交易案例
 colors:
-  bg: "#080f20"
-  surface: "#112541"
-  ink: "#f4f8ff"
-  ink-2: "#b2c3da"
-  primary: "#6af4dc"
-  on-primary: "#080f20"
-  bad: "#ff9eab"
+  bg: "#ffffff"
+  surface: "#f6f4fc"
+  ink: "#211d2e"
+  ink-2: "#5c586b"
+  primary: "#6432cd"
+  on-primary: "#ffffff"
+  bad: "#a13120"
 typography:
   body: { fontFamily: "system-ui, PingFang TC, sans-serif", fontSize: 1rem, fontWeight: 400, lineHeight: 1.7 }
   small: { fontFamily: "system-ui, PingFang TC, sans-serif", fontSize: 0.875rem, fontWeight: 400, lineHeight: 1.6 }
@@ -19,8 +19,8 @@ rounded: { s: 4px, m: 8px, l: 12px }
 ---
 # 雙盤展示設計
 
-首頁先讓讀者比較整零股，再進入成交模擬。手機採單欄，兩盤共享中央價差列。以 Apple 手機操作尺度為主，價位整列可點，觸控高度至少 44px。採系統字及等寬數字。
+交易者先解釋切換市場的問題。首屏以兩片錯位的玻璃報價表示時間差，往下滑依序呈現真實交易、兩盤比價、分批賣出、成本試算與設計驗收。
 
-深藍底以兩組行情交會的線條襯托半透明盤面。毛玻璃只用於面板，數字下方深色穩定。紅色買、綠色賣，選取另加外框。回饋只改背景與焦點，不讓數字移動。
+白底以紫色折線指示收益，橘色柱形指示成交量。每日資料可拖動、點選、鍵盤瀏覽或查表。原始精度和每日取整分別說明。手機直向單欄，主要可點區高度至少 44px。
 
-核准的整期實績獨立呈現。合成行情、模擬回報、費率假設與示意損益分別標示。交易事件由讀者觸發，可隨時重設。
+模擬區用薄荷綠。分批賣出的每一步只有一個主要操作，先看買量，再比較掛賣和成交，再算餘量。提供播放、暫停和手動接管。支援減少動態與透明度偏好。
