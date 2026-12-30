@@ -1,0 +1,12 @@
+*
+!/.gitignore
+!/docs/
+!/docs/index.html
+!/docs/*.css
+!/docs/*.js
+!/docs/*.svg
+!/docs/.nojekyll
+!/README.md
+!/REFERENCES.md
+!/tests/
+!/tests/*.cjs
