@@ -16,7 +16,7 @@ button:not(:disabled):active,a:active{opacity:.7}
 .bar>b{display:flex;gap:8px;align-items:center}
 header{background:#ffffffdc;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);position:relative;z-index:2}
 header .wrap{height:72px}
-.brand{font-weight:730;font-size:23px;letter-spacing:-1px}
+.brand{display:inline-flex;align-items:center;gap:8px;font-weight:730;font-size:23px;letter-spacing:-1px}
 nav{gap:36px;font-size:15px}
 .tools{gap:20px;font-size:15px}
 .tools a{padding:0 16px;border-radius:40px;background:#f4f3f7}
@@ -43,6 +43,7 @@ small,.hint,.demo{color:var(--sub);font-size:14px}
 .ghost{border:1px solid var(--line);background:#fff}
 .art{position:relative;aspect-ratio:1.16;isolation:isolate;perspective:950px}
 .orb{position:absolute;inset:7% 7% 4% 16%;border-radius:50%;background:radial-gradient(ellipse at 35% 11%,#fffc 1%,transparent 40%),radial-gradient(ellipse at 18% 82%,#ff994d,#ffb090 24%,transparent 53%),radial-gradient(ellipse at 86% 28%,#9461ff,#ba87fa 24%,#efadf6 54%,#ffeceb 73%);box-shadow:inset -9px -12px 24px #fff8,inset 8px 10px 15px #fff8,0 26px 55px #e594c345;transform:rotate(calc(var(--drift,0)*80deg))}
+.ticket strong,.ticket span{white-space:nowrap}
 .ticket,.chip,.quote,.paper{background:linear-gradient(135deg,#ffffffda,#ffffff87);backdrop-filter:blur(26px) saturate(120%);-webkit-backdrop-filter:blur(26px) saturate(120%);border:1px solid #fff;border-radius:32px;box-shadow:0 30px 75px #562d8719,inset 0 1px 1px #ffffffa8}
 .ticket{position:absolute;width:61%;padding:5% 6% 4%;font-size:clamp(13px,1.3vw,17px);letter-spacing:-.035em}
 .ticket strong{font-size:clamp(42px,4.8vw,68px);letter-spacing:-.055em;line-height:1.4}
@@ -73,8 +74,8 @@ select{background:white;border:1px solid #d2d0db;border-radius:12px;padding:4px 
 #dailyPlot{margin:18px 0;touch-action:pan-y;user-select:none;cursor:crosshair}
 #dailyPlot svg,.plot{display:block;width:100%;overflow:visible}
 #dailyPlot text{fill:var(--sub);font-size:12px}
-.vol{fill:#ffb178}
-.vol.selected{fill:#db501b}
+.turnover{fill:#ffb178}
+.turnover.selected{fill:#db501b}
 .selection{background:#f6f4fc;border-radius:19px;padding:14px 10px}
 .selection button{min-width:44px;border-radius:50%;font-size:26px;color:var(--purple)}
 #readout{flex:1;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;font-size:14px;color:var(--sub)}
@@ -127,7 +128,7 @@ footer{border-top:1px solid var(--line);padding-block:28px}
   .reveal{opacity:0;transform:translateY(34px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.3,1)}
   .reveal.seen{opacity:1;transform:none}
   .seen .trace{stroke-dasharray:1;animation:draw .9s ease-out}
-  .seen .vol{transform-box:fill-box;transform-origin:bottom;animation:grow .65s ease-out}
+  .seen .turnover{transform-box:fill-box;transform-origin:bottom;animation:grow .65s ease-out}
   #board.seen .bar+.market{animation:above .8s ease-out}
   #board.seen .market:last-of-type{animation:below .8s ease-out}
   @keyframes above{from{transform:translateY(-26px)}}
@@ -186,7 +187,7 @@ footer{border-top:1px solid var(--line);padding-block:28px}
   .quote,.paper{padding:16px 13px;border-radius:22px}
   .paper{margin-top:24px}
   .metrics{margin:14px 0;padding-bottom:14px;gap:14px}
-  .metrics span,.stamp,.stamp small,.hint,#readout{font-size:13px}
+  .metrics span,.stamp,.stamp small,.hint,#readout{font-size:14px}
   .metrics strong{font-size:26px}
   .metrics>div:first-child strong{font-size:37px}
   .chartNav label{font-size:0}
@@ -224,7 +225,7 @@ footer{border-top:1px solid var(--line);padding-block:28px}
   .metrics>div:first-child strong{font-size:34px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .seen .vol{animation-delay:calc(var(--index,0)*5ms);animation-fill-mode:backwards}
+  .seen .turnover{animation-delay:calc(var(--index,0)*5ms);animation-fill-mode:backwards}
   .timeline details.seen[open]>div{animation:appear .3s ease-out}
 }
 

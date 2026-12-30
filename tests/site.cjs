@@ -22,7 +22,7 @@ async function run(engine){
         await page.setViewportSize({width,height:844});
 
         const issues=await page.evaluate(()=>{
-          const all=Array.from(document.querySelectorAll('button,a,select,summary,.balance,.pair article,.receipt,section,header,.metrics,.market,.bar,h1,h2'));
+          const all=Array.from(document.querySelectorAll('button,a,select,summary,.balance,.pair article,.receipt,section,header,.metrics,.metrics strong,#readout,#readout b,.market,.bar,h1,h2'));
           return all.filter(el=>el.clientWidth && (el.scrollWidth>el.clientWidth+2||el.getBoundingClientRect().right>innerWidth+1||el.getBoundingClientRect().left<0||el.matches('button,a,summary,select')&&el.getBoundingClientRect().height<44)).map(el=>[el.className,el.textContent.slice(0,24)]);
         });
         assert.deepEqual(issues,[],lang+' '+width+' '+JSON.stringify(issues));
@@ -36,20 +36,26 @@ async function run(engine){
     const original=days.filter(([date])=>date<='2026-12-29');
     const sum=(rows,k)=>rows.reduce((s,r)=>s+r[k],0);
     const cents=sum(days,2)-snapshot.total;
-    assert.equal(sum(original,1),639624);
+    assert.deepEqual(Object.keys(snapshot).sort(),['checked','days','total','turnoverWan']);
+    assert.ok(days.every(r=>r.length===3&&Number.isInteger(r[1])&&r[1]>=0));
+    assert.equal(sum(original,1),4122);
+    assert.ok(Math.abs(sum(days,1)-snapshot.turnoverWan)<=(days.length+1)/2);
+    if(days.at(-1)[0]==='2026-12-30')assert.equal(snapshot.turnoverWan,4368);
     assert.equal(sum(original,2)-cents,6925939);
-    assert.deepEqual(days.find(r=>r[0]==='2026-12-30'),['2026-12-30',31200,211000]);
+    assert.deepEqual(days.find(r=>r[0]==='2026-12-30'),['2026-12-30',245,211000]);
     assert.equal(new Set(days.map(r=>r[0])).size,days.length);
-    await has('#results',sum(days,1).toLocaleString('en-US'));
+    await has('#results',(snapshot.turnoverWan/100).toLocaleString('en-US')+'M');
     await has('#results',(snapshot.total/100).toLocaleString('en-US'));
-    assert.equal(await page.locator('.vol').count(),days.length);
+    assert.equal(await page.locator('.turnover').count(),days.length);
     await click('[data-series="1"]');
     await page.locator('#dailyPlot').press('Home');
-    await has('#readout','10/12');await has('#readout','4,900');
+    await has('#readout','10/12');await has('#readout','300K');
+    assert.match(await page.getAttribute('#dailyPlot','aria-valuetext'),/Turnover/);
     await page.selectOption('#period','10');
-    assert.equal(await page.locator('.vol').count(),10);
+    assert.equal(await page.locator('.turnover').count(),10);
     await click('.table summary');
     assert.equal(await page.locator('tbody tr').count(),days.length);
+    await has('tbody tr:has([data-jump="0"])','300K');
     await click('[data-jump="11"]');await has('#readout','−297');
     await click('.table summary');
     await click('.method summary');await has('#results','unmatched');
@@ -63,6 +69,9 @@ async function run(engine){
       ['#cost',['50.00','21.80','28.20']]
     ])for(const value of values)await has(selector,value);
     await click('#lang');await has('#sim','只賣掉了 10 股');
+    await has('#results','累計成交額');
+    await has('#readout','35 萬');
+    assert.doesNotMatch(await page.textContent('#results'),/股數|成交量|交易量/);
     await has('#wait','不重送');await has('#cost','28.20');
     await click('#lang');
     await click('.timeline details:last-child summary');await has('.timeline','990');

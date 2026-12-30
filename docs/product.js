@@ -1,7 +1,7 @@
 function render(){
   document.documentElement.lang=en?'en':'zh-Hant';
   document.title='DualBook · '+t('從交易經驗到雙盤','From trading to product');
-  $('#app').innerHTML=`<header id="top"><div class="wrap bar">${brand}
+  $('#app').innerHTML=`<header id="top"><div class="wrap bar"><a href="#top" class="brand">${brand}</a>
     <nav><a href="#results">${t('交易實績','Results')}</a><a href="#market">${t('雙盤設計','Design')}</a><a href="#sim">${t('委託管理','Orders')}</a><a href="#story">${t('開發歷程','Process')}</a></nav>
     <div class="tools"><button id="lang">${icon('globe')}${en?'中文':'EN'}</button><a href="${repo}">GitHub ${icon('external')}</a></div>
   </div></header>
@@ -83,7 +83,7 @@ function render(){
     <div class="timeline">${milestones()}</div>
   </div></section>
   </main>
-  <footer class="wrap bar">${brand}<small>${t('個人作品集 · 展示頁無法下單','Portfolio · No order routing')}</small><a href="#top">${t('回到頂端','Back to top')} ↑</a></footer>`;
+  <footer class="wrap bar"><span class="brand">${brand}</span><small>${t('個人作品集 · 展示頁無法下單','Portfolio · No order routing')}</small><a href="#top">${t('回到頂端','Back to top')} ↑</a></footer>`;
   plotEvents();motion();
 }
 let watcher;

@@ -17,7 +17,7 @@ const paths = {
 function icon(name) {
   return `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
 }
-const brand = '<a href="#top" class="brand"><img width="36" height="36" src="mark.svg" alt="">DualBook</a>';
+const brand = '<img width="36" height="36" src="mark.svg" alt="">DualBook';
 function market(k){
   const lot = k===0;
   return `<div class="market">

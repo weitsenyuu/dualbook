@@ -1,9 +1,12 @@
-// Figures are in integer cents. Daily history keeps the precision of each source.
+// [date, two-way turnover in NT$10,000, matched net in cents].
 const rows = daily.days;
 const money = v => (v>0?'+':v<0?'−':'')+fmt(Math.abs(v)/100);
 const niceDate = d => d.replaceAll('-','.');
 const short = d => d.slice(5).replace('-','/');
-const sum = key => rows.reduce((s,r)=>s+r[key],0);
+const turnover = wan => {
+  if (!wan) return t('&lt;1 萬','&lt;10K');
+  return t(fmt(wan)+' 萬',wan>=100 ? fmt(wan/100)+'M' : fmt(wan*10)+'K');
+};
 const series = [];
 for(const r of rows) series.push((series.at(-1)||0)+r[2]);
 const delta = daily.total-series.at(-1);
@@ -18,7 +21,7 @@ function results(){
       <div class="bar stamp"><span>${niceDate(rows[0][0])} — ${niceDate(rows.at(-1)[0])}</span><small>${icon('reset')} ${t('每日更新 · 核對至','Daily · Checked through')} ${niceDate(daily.checked)}</small></div>
       <div class="metrics">
         <div><span>${t('配對淨收益估計','Est. matched net')} · TWD</span><strong>${money(daily.total)}</strong></div>
-        <div><span>${t('雙向成交股數','Shares traded')}</span><strong>${fmt(sum(1))}</strong></div>
+        <div><span>${t('累計成交額 · TWD','Turnover ≈ NT$')}</span><strong>${t('約 ','')}${turnover(daily.turnoverWan)}</strong></div>
         <div><span>${t('配對日獲利比例','Positive days')}</span><strong>${(100*wins/rows.length).toFixed(2)}%</strong></div>
       </div>
       <div class="chartNav bar"><div>${[t('累計','Running'),t('每日','Daily')].map((n,i)=>`<button data-series="${i}" aria-pressed="${cumulative===!i}">${n}</button>`).join('')}</div>
@@ -27,14 +30,14 @@ function results(){
       <div id="dailyPlot" tabindex="0" role="slider" aria-label="${t('選擇配對日','Choose session')}" aria-valuemax="${rows.length}"></div>
       <div class="selection"><button data-shift="-1" aria-label="${t('前一日','Previous day')}">‹</button>
         <div id="readout" aria-live="polite"></div><button data-shift="1" aria-label="${t('下一日','Next day')}">›</button></div>
-      <small class="hint">${t('左右滑動查每天的數字。紫線是配對淨收益，橘柱是成交量。','Drag to inspect each day. Violet shows matched net, orange shows shares traded.')}</small>
+      <small class="hint">${t('滑動查詢｜紫線是淨收益，橘柱是成交額','Drag to inspect a day. Violet shows matched net, orange shows daily turnover.')}</small>
       <details class="table"><summary>${t('查看全部','View all')} ${rows.length} ${t('個配對日','matched days')}</summary>
-        <table><thead><tr><th>${t('日期','Day')}</th><th>${t('成交量（股）','Shares')}</th><th>${t('配對淨收益','Net')} (NT$)</th></tr></thead>
-        <tbody>${rows.map(([d,q,v],i)=>`<tr><td><button data-jump="${i}">${niceDate(d)}</button></td><td>${fmt(q)}</td><td>${money(v)}</td></tr>`).reverse().join('')}</tbody></table>
+        <table><thead><tr><th>${t('日期','Day')}</th><th>${t('成交額（約）','Turnover ≈')}</th><th>${t('淨收益','Net')} (NT$)</th></tr></thead>
+        <tbody>${rows.map(([d,wan,v],i)=>`<tr><td><button data-jump="${i}">${niceDate(d)}</button></td><td>${turnover(wan)}</td><td>${money(v)}</td></tr>`).reverse().join('')}</tbody></table>
       </details>
       <details class="method"><summary>${t('為什麼累計差 '+fmt(Math.abs(delta)/100)+' 元？','Why a NT$'+fmt(Math.abs(delta)/100)+' difference?')}</summary>
-      <p>${t(`共 ${wins} 日獲利、${losses} 日虧損、${rows.length-wins-losses} 日持平。只列同日買賣配對且有估值的日子。買賣股數相加是雙向成交量，兩者取小再加總是單邊配對量，共 ${fmt(daily.matched)} 股。`,`${wins} positive, ${losses} negative and ${rows.length-wins-losses} flat. Only valued same-day pairs are included. Volume adds both sides. Matched volume sums the smaller side each day, ${fmt(daily.matched)} shares.`)}</p>
-      <p>${t(`累計線加總逐日估值。部分歷史日表取整，合計與保留原表精度的全期數字相差 ${fmt(Math.abs(delta)/100)} 元。含手動及程式輔助操作，不含未配部位。獲利日占比並非報酬率。`,`The line sums daily estimates. Rounding in earlier records causes a NT$${fmt(Math.abs(delta)/100)} difference from the full-precision period total. Results include manual and assisted trades and exclude unmatched positions. The positive-day share is not a rate of return.`)}</p>
+      <p>${t(`共 ${wins} 日獲利、${losses} 日虧損、${rows.length-wins-losses} 日持平。只列同日買賣配對且有估值的日子。成交額為當日買進與賣出金額合計，未扣費稅。每天與全期各自四捨五入到萬元，逐日相加可能與全期略有差異。`,`${wins} positive, ${losses} negative and ${rows.length-wins-losses} flat. Only valued same-day pairs are included. Turnover adds all buys and sells before costs. Each day and the full period are rounded separately to the nearest NT$10,000, so daily amounts may not add up to the total.`)}</p>
+      <p>${t(`累計線加總逐日估值。部分歷史日表取整，合計與保留原表精度的全期數字相差 ${fmt(Math.abs(delta)/100)} 元。配對淨收益含手動及程式輔助操作，不含未配部位。獲利日占比並非報酬率。`,`The line sums daily estimates. Rounding in earlier records causes a NT$${fmt(Math.abs(delta)/100)} difference from the full-precision period total. Matched net includes manual and assisted trades and excludes unmatched positions. The positive-day share is not a rate of return.`)}</p>
       <p>${t('台北時間每日 16:30 更新，20:30 再核對。沒有新配對日就只更新核對日期。主機離線或核對失敗時保留上次結果。','Scheduled at 16:30 and rechecked at 20:30 Taipei time. Without a new session only the check date advances. Offline or failed checks leave the last report in place.')}</p>
       </details>
     </div></div></section>`;
@@ -59,7 +62,7 @@ function draw(){
     ${[0,.5,1].map(f=>{const v=low+(high-low)*f;return `<path d="M0 ${y(v)}H${w-right}" stroke="#dedee7" stroke-dasharray="3 4"/><text x="${w}" y="${y(v)+4}" text-anchor="end">${fmt(Math.round(v/100))}</text>`;}).join('')}
     <polygon points="${x(0)},${base} ${points} ${x(count-1)},${base}" fill="url(#net)"/>
     <polyline class="trace" pathLength="1" points="${points}" stroke="#6941d5" stroke-width="3" fill="none" stroke-linejoin="round"/>
-    ${rows.slice(start).map(([,q],i)=>{const height=q/max*h*.21, width=Math.min(26,step*.59);return `<rect class="vol" style="--index:${i}" x="${x(i)-width/2}" y="${bottom-height}" rx="${Math.min(width/2,4)}" width="${width}" height="${height}"/>`;}).join('')}
+    ${rows.slice(start).map(([,wan],i)=>{const height=Math.max(1,wan/Math.max(1,max)*h*.21), width=Math.min(26,step*.59);return `<rect class="turnover" style="--index:${i}" x="${x(i)-width/2}" y="${bottom-height}" rx="${Math.min(width/2,4)}" width="${width}" height="${height}"/>`;}).join('')}
     ${Array.from({length:labels},(_,i)=>{const j=Math.round(i*(count-1)/Math.max(1,labels-1));return `<text x="${Math.max(19,x(j))}" y="${h-4}" text-anchor="middle">${short(rows[start+j][0])}</text>`;}).join('')}
     <g id="cursor"><line y1="4" y2="${bottom}" stroke="#5930c4" stroke-dasharray="3 3"/><circle r="6" stroke="#fff" stroke-width="3" fill="#5721e0"/></g></svg>`;
   selectDate(pointer);
@@ -67,12 +70,12 @@ function draw(){
 function selectDate(i){
   const {step,count,start,x,y,vals}=geometry;
   pointer=Math.min(rows.length-1,Math.max(start,i));
-  const j=pointer-start,[d,q,v]=rows[pointer];
+  const j=pointer-start,[d,wan,v]=rows[pointer];
   $('#cursor').setAttribute('transform',`translate(${x(j)} 0)`);
   $('#cursor circle').setAttribute('cy',y(vals[j]));
   $('#dailyPlot .selected')?.classList.remove('selected');
-  document.querySelectorAll('.vol')[j].classList.add('selected');
-  $('#readout').innerHTML=`<b>${short(d)}</b><span>${t('當日淨收益','Day net')}<b>${money(v)}</b></span><span>${t('成交股數','Shares')}<b>${fmt(q)}</b></span><span>${t('逐日累計','Running')}<b>${money(series[pointer])}</b></span>`;
+  document.querySelectorAll('.turnover')[j].classList.add('selected');
+  $('#readout').innerHTML=`<b>${short(d)}</b><span>${t('當日淨收益','Day net')}<b>${money(v)}</b></span><span>${t('成交額','Turnover')}<b>${wan?t('約 ','≈ '):''}${turnover(wan)}</b></span><span>${t('逐日累計','Running')}<b>${money(series[pointer])}</b></span>`;
   $('#dailyPlot').setAttribute('aria-valuenow',pointer+1);
   $('#dailyPlot').setAttribute('aria-valuetext',d+' '+$('#readout').innerText);
   $('[data-shift="-1"]').disabled=j===0;
