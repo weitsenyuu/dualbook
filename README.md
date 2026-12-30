@@ -2,6 +2,8 @@
 
 [閱讀雙盤作品集](https://weitsenyuu.github.io/dualbook/) · [English version](https://weitsenyuu.github.io/dualbook/?lang=en)
 
+[![示例動畫：整股賣 68.00，零股有人出 68.20，把整股翻過來後兩個價格相鄰。買到一張後，自動掛賣 650 股零股。](docs/demo.zh-TW.gif)](https://weitsenyuu.github.io/dualbook/)
+
 我在手機上交易台股時，總得在整股與零股兩個畫面之間切換。就算看見價差，願意出到我底價的人，也未必買得下整張。雙盤從這個問題開始，逐步整合行情、委託和成交核對。
 
 ## 從交易經驗到產品設計
@@ -23,6 +25,8 @@
 公開資料欄位為核對日期、全期配對淨收益估計（分）、全期成交額（萬元）與每日三欄彙總（日期、成交額萬元、配對淨收益估計分）。成交額為配對日全部買進與賣出金額之和，未扣費稅。每日和全期分別四捨五入到萬元，合計會有取整差異。收益已扣估計費稅，含手動與輔助操作，排除未配對部位。功能圖解中的行情、委託與成本是獨立示例。
 
 ## English
+
+[![Example animation: board lots sell at 68.00 while an odd-lot buyer bids 68.20. Flipping one book puts the two prices next to each other. Once a lot is bought, 650 odd-lot shares are offered for sale.](docs/demo.gif)](https://weitsenyuu.github.io/dualbook/?lang=en)
 
 DualBook is a product case study exploring how I designed a mobile trading desk for Taiwan’s board-lot and odd-lot markets. The illustrations explain price comparison, partial fills, queue position and follow-up orders. The project timeline explains the decisions and the checks behind them.
 
