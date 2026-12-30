@@ -6,11 +6,15 @@
 
 ## 從交易經驗到產品設計
 
-1. [看實績](https://weitsenyuu.github.io/dualbook/#results)　點選每日淨收益與成交額熱力圖，對照同一天的兩項數字。紅色加號代表獲利，綠色減號代表虧損。走勢圖可切換每日、累計淨收益及成交額，支援拖曳與方向鍵。
+介紹網站一次滑一頁，底部的長條可以拖著換頁。
+
+1. [看實績](https://weitsenyuu.github.io/dualbook/#days)　每日淨收益與成交額各一張熱力圖，點一格看那天的數字，接著看[累計](https://weitsenyuu.github.io/dualbook/#trend)。
 2. [比價](https://weitsenyuu.github.io/dualbook/#market)　上方整股、下方零股，最佳報價在中間相遇。每股差 0.20 元，願意出這個價的買家卻只要 200 股。
-3. [分批賣出](https://weitsenyuu.github.io/dualbook/#sim)　用一張圖看懂掛賣 650 股、成交 10 股後，為什麼仍有 990 股。
-4. [委託管理](https://weitsenyuu.github.io/dualbook/#wait)　排隊估算怎麼處理未知資訊，接續委託為什麼差一股都不能早送。
-5. [設計與驗收](https://weitsenyuu.github.io/dualbook/#story)　四次產品決策，以及我如何檢查每次修改。
+3. [成交掃賣](https://weitsenyuu.github.io/dualbook/#sell)　整股買單全部成交後，主機看零股買盤，達到底價就掛賣。
+4. [排隊](https://weitsenyuu.github.io/dualbook/#queue)與[接著賣](https://weitsenyuu.github.io/dualbook/#next)　排隊估算怎麼處理未知資訊，接續委託什麼時候送、什麼時候停。
+5. [費稅](https://weitsenyuu.github.io/dualbook/#cost)　拉價差，看要差多少才有賺。
+6. [自動拆單](https://weitsenyuu.github.io/dualbook/#split)　1,000 股依價格拆成好幾組，例如 68.28 元時拆 22 組，每組手續費與稅的零頭都捨去。
+7. [開發歷程](https://weitsenyuu.github.io/dualbook/#story)　遇到什麼、怎麼改、怎麼驗證。
 
 ## 數字從哪來
 
@@ -22,10 +26,10 @@
 
 DualBook is a product case study exploring how I designed a mobile trading desk for Taiwan’s board-lot and odd-lot markets. The illustrations explain price comparison, partial fills, queue position and follow-up orders. The project timeline explains the decisions and the checks behind them.
 
-Two linked calendars show daily gains and losses alongside turnover. Each day is labeled with its value. The results section shows daily buy and sell turnover rounded to NT$10,000, matched net estimates and period totals across manual and assisted trading, net of estimated fees and tax. The report is checked daily at 16:30 and 20:30 Taipei time. Order and fee examples are illustrative. The website cannot place orders.
+The site moves one full page per swipe, with a draggable bar at the bottom. Two weekly heat maps show daily net results and turnover, followed by a running total. Fee and order-splitting figures are calculated on the page. The results section shows daily buy and sell turnover rounded to NT$10,000, matched net estimates and period totals across manual and assisted trading, net of estimated fees and tax. The report is checked daily at 16:30 and 20:30 Taipei time. Order and fee examples are illustrative. The website cannot place orders.
 
 ## Development
 
-Open `docs/index.html` directly. The site uses HTML, CSS and JavaScript with no build step. With Node.js, Playwright, Chromium and WebKit installed, run `node tests/site.cjs`. An optional first argument selects the deployed URL. The checks cover both languages, eight widths, illustrated examples, arithmetic, and external requests.
+Open `docs/index.html` directly. The site uses HTML, CSS and JavaScript with no build step. With Node.js, Playwright, Chromium and WebKit installed, run `node tests/site.cjs`. An optional first argument selects the deployed URL. The checks cover both languages, six screen sizes, page moves, the draggable bar, figures, arithmetic, and external requests.
 
 [Design notes](DESIGN.md) · [References](REFERENCES.md)
