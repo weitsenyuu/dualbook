@@ -74,13 +74,10 @@ select{background:white;border:1px solid #d2d0db;border-radius:12px;padding:4px 
 #dailyPlot{margin:18px 0;touch-action:pan-y;user-select:none;cursor:crosshair}
 #dailyPlot svg,.plot{display:block;width:100%;overflow:visible}
 #dailyPlot text{fill:var(--sub);font-size:12px}
-.turnover{fill:#ffb178}
-.turnover.selected{fill:#db501b}
 .selection{background:#f6f4fc;border-radius:19px;padding:14px 10px}
 .selection button{min-width:44px;border-radius:50%;font-size:26px;color:var(--purple)}
 #readout{flex:1;display:grid;grid-template-columns:repeat(4,1fr);align-items:center;font-size:14px;color:var(--sub)}
 #readout b{display:block;font-size:19px;color:var(--ink)}
-#readout span:first-of-type b{color:var(--purple)}
 .hint{display:block;text-align:center;margin:16px 0}
 details{border-top:1px solid var(--line)}
 summary{list-style:none;display:flex;align-items:center;gap:10px;font-weight:550;min-height:58px}
@@ -120,7 +117,7 @@ td button{color:var(--purple)}
 .timeline .ic{color:var(--purple)}
 footer{border-top:1px solid var(--line);padding-block:28px}
 @media(hover:hover){
-  button:not(:disabled,.primary,.bridge):hover,.tools a:hover{background-color:#663db315}
+  button:not(:disabled,.primary,.bridge,.day,.gain,.loss,.flat):hover,.tools a:hover{background-color:#663db315}
   .primary:hover{box-shadow:0 5px 15px #13052732}
   a:not(.primary):hover,summary:hover{color:var(--purple)}
 }
@@ -128,7 +125,6 @@ footer{border-top:1px solid var(--line);padding-block:28px}
   .reveal{opacity:0;transform:translateY(34px);transition:opacity .35s,transform .45s cubic-bezier(.2,.7,.3,1)}
   .reveal.seen{opacity:1;transform:none}
   .seen .trace{stroke-dasharray:1;animation:draw .9s ease-out}
-  .seen .turnover{transform-box:fill-box;transform-origin:bottom;animation:grow .65s ease-out}
   #board.seen .bar+.market{animation:above .8s ease-out}
   #board.seen .market:last-of-type{animation:below .8s ease-out}
   @keyframes above{from{transform:translateY(-26px)}}
@@ -225,7 +221,6 @@ footer{border-top:1px solid var(--line);padding-block:28px}
   .metrics>div:first-child strong{font-size:34px}
 }
 @media(prefers-reduced-motion:no-preference){
-  .seen .turnover{animation-delay:calc(var(--index,0)*5ms);animation-fill-mode:backwards}
   .timeline details.seen[open]>div{animation:appear .3s ease-out}
 }
 
@@ -287,4 +282,99 @@ dd{font-weight:650}
  .balance.seen .tiles i:nth-child(n+66){animation-delay:.26s}
  .pair .seen .queueLine{transform-origin:left;animation:fillQueue .6s ease-out}
  @keyframes fillQueue{from{transform:scaleX(.05)}}
+}
+
+/* Daily paired sessions: rose for gains, jade for losses, violet for turnover. */
+#results{--gain:#b0183d;--loss:#00604e;--gain-light:#ffedf0;--loss-light:#d7f6eb}
+.gain{color:var(--gain)}
+.loss{color:var(--loss)}
+.flat{color:var(--sub)}
+.extremes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.extremes>*{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:2px 8px;padding:16px 20px;border-radius:16px;font-size:14px}
+.extremes .gain,.day.gain{background:var(--gain-light)}
+.extremes .loss,.day.loss{background:var(--loss-light)}
+.extremes span{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px}
+.extremes svg{width:16px;transform:rotate(-45deg)}
+.extremes b{font-weight:700;font-size:28px;letter-spacing:-.035em}
+.monthNav,.trendHead,.mapTitle,.scaleKey,.scaleKey span,#picked{display:flex;align-items:center}
+.monthNav{justify-content:center;gap:16px;margin:28px 0 20px;scroll-margin-top:16px}
+.monthNav button{width:44px;height:44px;border-radius:50%;background:#f5f3fa;color:var(--purple);font-size:26px}
+.monthNav h3{min-width:9em;text-align:center}
+#results h3{font-size:20px;line-height:1.4;letter-spacing:-.03em}
+#calendars{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 36px}
+.mapTitle,.trendHead{justify-content:space-between}
+.mapTitle small{font-weight:450;letter-spacing:0}
+.scaleKey,.scaleKey span{gap:6px;font-size:14px}
+.scaleKey{gap:12px;color:var(--sub);font-weight:550}
+.scaleKey span:before{content:'';width:10px;height:10px;background:currentColor;border-radius:3px}
+.scaleKey i{display:block;width:64px;height:10px;border-radius:3px;background:linear-gradient(90deg,#f0ecff 25%,#d4c6ff 25% 50%,#7652ca 50% 75%,#5130a9 75%)}
+.calendar{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:6px;margin-top:12px;text-align:center}
+.weekday{color:var(--sub);font-size:14px}
+.calendar .empty,.day{height:68px;display:flex;flex-direction:column;padding:8px 0;gap:0;border-radius:12px;line-height:1.35;font-size:14px;align-items:center;justify-content:space-between}
+.calendar .empty{background:#f5f5f8;color:#646473}
+.day{transition:none}
+.day b{font-weight:650;letter-spacing:-.035em;font-size:16px}
+.day.gain.level2{background:#ffc9d1;color:#85112f}
+.day.gain.level3{background:#ff909f;color:#650421}
+.day.gain.level4{background:#c62248;color:white}
+.day.loss.level1{background:#7ae2c0;color:#003b31}
+.day.loss.level2{background:#008066;color:white}
+.day.loss.level3{background:#006651;color:white}
+.day.loss.level4{background:#004638;color:white}
+.day.flat{background:white;box-shadow:inset 0 0 0 1px #c4c2ce}
+.day.amount{background:#f0ecff;color:#503297}
+.day.amount.level2{background:#d4c6ff;color:#392273}
+.day.amount.level3{background:#7652ca;color:white}
+.day.amount.level4{background:#5130a9;color:white}
+.day[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink),inset 0 0 0 4px white}
+#results .day:hover,#results .extremes button:hover{filter:brightness(.94)}
+#picked{grid-column:1/-1;grid-row:2;background:#f7f6fa;border-radius:12px;padding:14px 8px;justify-content:center;gap:24px;font-size:16px}
+#picked span:last-child{color:#5632b2}
+.mapHint{display:block;text-align:center;margin:16px auto 28px;color:var(--sub);text-wrap:balance}
+.trendHead{padding:24px 0 16px;border-top:1px solid var(--line)}
+.trendHead label{font-size:14px;color:var(--sub)}
+.chartNav>div{width:fit-content}
+#dailyPlot .gain{fill:#e33c5a}
+#dailyPlot .loss{fill:#007a61}
+#dailyPlot .flat{fill:#575268}
+#dailyPlot .turnover,#dailyPlot .turnoverDot{fill:#7751d2}
+#dailyPlot .selected{stroke:var(--ink);stroke-width:1}
+#readout span:first-of-type b{color:inherit}
+@media(max-width:1050px){
+  #calendars{column-gap:20px}
+  .day b{font-size:14px}
+}
+@media(max-width:839px){
+  #calendars{grid-template-columns:minmax(0,1fr);row-gap:16px}
+  #picked{font-size:14px;gap:16px}
+  .calendar .empty,.day{height:60px}
+}
+@media(max-width:600px){
+  .extremes{gap:8px}
+  .extremes>*{padding:10px 12px;gap:0 4px;font-size:13px;border-radius:12px}
+  .extremes b{font-size:21px}
+  .extremes time{font-size:12px}
+  .monthNav{margin:20px 0 12px;gap:8px}
+  #results h3{font-size:17px}
+  .calendar{gap:4px;margin-top:8px}
+  .calendar .empty,.day{height:54px;border-radius:9px;padding:6px 0}
+  .day b{font-size:clamp(12px,3.6vw,15px);letter-spacing:-.05em}
+  .scaleKey{gap:8px}
+  #picked{justify-content:space-around;gap:4px;padding:12px 4px}
+  .trendHead{padding:16px 0 12px}
+  .chartNav>div{width:100%}
+  .chartNav button{padding:0 2px;flex:1;font-size:14px}
+}
+@media(max-width:370px){
+  .extremes>*{padding:8px}
+  .extremes b{font-size:18px}
+  #picked,.chartNav button{font-size:13px}
+}
+
+#dailyPlot .annotation{font-weight:700;font-size:13px;fill:var(--gain)}
+#dailyPlot .annotation.loss{fill:var(--loss)}
+.day[aria-pressed=true] b{font-weight:750}
+@media(max-width:370px){
+  .day b{letter-spacing:-.06em}
+  .day b.long{font-size:11px}
 }

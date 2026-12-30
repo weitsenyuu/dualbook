@@ -46,17 +46,60 @@ async function run(engine){
     assert.equal(new Set(days.map(r=>r[0])).size,days.length);
     await has('#results',(snapshot.turnoverWan/100).toLocaleString('en-US')+'M');
     await has('#results',(snapshot.total/100).toLocaleString('en-US'));
+    const checkPicked=async i=>{
+      assert.deepEqual(await page.locator('.day[aria-pressed="true"]').evaluateAll(els=>els.map(e=>+e.dataset.day)),[i,i]);
+      await has('#picked',days[i][0].slice(5).replace('-','/'));
+      await has('#readout',days[i][0].slice(5).replace('-','/'));
+    };
+    assert.equal(await page.locator('.column').count(),days.length);
+    assert.equal(await page.locator('.column.loss').count(),days.filter(r=>r[2]<0).length);
+    assert.equal(await page.locator('.column.gain').count(),days.filter(r=>r[2]>0).length);
+    if(days.at(-1)[0]==='2026-12-30'){
+      await has('#dailyPlot','−297');await has('#dailyPlot','−534');await has('#dailyPlot','+16,137');
+    }
+    const months=[...new Set(days.map(r=>r[0].slice(0,7)))];
+    for(const month of months.reverse()){
+      const entries=days.flatMap(([d],i)=>d.startsWith(month)?[i]:[]);
+      assert.equal(await page.getAttribute('#calendars','data-month'),month);
+      for(const map of ['#netMap','#amountMap']){
+        assert.deepEqual(await page.locator(map+' .day').evaluateAll(els=>els.map(e=>+e.dataset.day)),entries);
+      }
+      const stats=await page.locator('#netMap .day').evaluateAll(els=>els.map(e=>[e.className,e.textContent,e.getBoundingClientRect().height]));
+      stats.forEach(([cls,text,h],j)=>{
+        const v=days[entries[j]][2];
+        assert.ok(cls.includes(v>0?'gain':v<0?'loss':'flat'));
+        if(v)assert.ok(text.includes(v>0?'+':'−'));
+        assert.ok(h>=44);
+      });
+      if(entries[0])await click('[data-month="-1"]');
+    }
+    await click('[data-month="1"]');
+    await click('#netMap [data-day="11"]');await checkPicked(11);
+    await has('#picked','−297');await has('#picked','350K');
+    await click('#amountMap [data-day="6"]');await checkPicked(6);
+    await has('#picked','+16,137');
+    for(const [kind,op] of [['gain',Math.max],['loss',Math.min]]){
+      const i=days.findIndex(r=>r[2]===op(...days.map(r=>r[2])));
+      await click('.extremes .'+kind);await checkPicked(i);
+    }
+    await click('[data-series="0"]');
+    assert.equal(await page.locator('#dailyPlot .trace').count(),1);
+    assert.equal(await page.locator('.column').count(),0);
+    await click('[data-series="2"]');
     assert.equal(await page.locator('.turnover').count(),days.length);
     await click('[data-series="1"]');
+    assert.equal(await page.locator('.turnover').count(),0);
     await page.locator('#dailyPlot').press('Home');
     await has('#readout','10/12');await has('#readout','300K');
     assert.match(await page.getAttribute('#dailyPlot','aria-valuetext'),/Turnover/);
     await page.selectOption('#period','10');
+    assert.equal(await page.locator('.column').count(),10);
+    await click('[data-series="2"]');
     assert.equal(await page.locator('.turnover').count(),10);
     await click('.table summary');
     assert.equal(await page.locator('tbody tr').count(),days.length);
     await has('tbody tr:has([data-jump="0"])','300K');
-    await click('[data-jump="11"]');await has('#readout','−297');
+    await click('[data-jump="11"]');await has('#readout','−297');await checkPicked(11);
     await click('.table summary');
     await click('.method summary');await has('#results','unmatched');
     assert.equal(await page.locator('#movie,#lab,[data-act],#market button,#sim button,#cost button').count(),0);
@@ -76,7 +119,7 @@ async function run(engine){
     await click('#lang');
     await click('.timeline details:last-child summary');await has('.timeline','990');
     assert.deepEqual(errors,[]);
-    console.log(engine.name(),'PASS • 8 widths × 2 languages, market, results, allocation, order diagrams, costs & milestones');
+    console.log(engine.name(),'PASS • 8 widths × 2 languages, two linked calendars, signed bars, trends, table, market, allocation, order diagrams, costs & milestones');
   }finally{await browser.close();}
 }
 (async()=>{for(const engine of [chromium,webkit])await run(engine);})().catch(e=>{console.error(e);process.exitCode=1;});

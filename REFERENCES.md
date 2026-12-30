@@ -4,3 +4,4 @@
 - [MDN on disclosure controls](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/details) informed the native keyboard-accessible disclosures. Charts and the order book use original SVG and HTML. No third-party code or artwork from the references is distributed.
 - [Playwright](https://github.com/microsoft/playwright) (Apache-2.0) is an optional local test runner. It is not served to visitors.
 - Performance figures are author-approved daily aggregates for matched sessions. Quotes, order diagrams and the fee example are illustrative. No individual trade records or production code are included.
+- [W3C on use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) and [Observable Plot cell marks](https://observablehq.com/plot/marks/cell) informed the signed values and aligned calendar grids. Native HTML buttons and original SVG keep both maps accessible without external chart packages. No code or assets were copied.

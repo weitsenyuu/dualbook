@@ -6,7 +6,7 @@
 
 ## 從交易經驗到產品設計
 
-1. [看實績](https://weitsenyuu.github.io/dualbook/#results)　拖動圖表或用方向鍵，逐日比較成交額與配對淨收益。也能展開全部日期。
+1. [看實績](https://weitsenyuu.github.io/dualbook/#results)　點選每日淨收益與成交額熱力圖，對照同一天的兩項數字。紅色加號代表獲利，綠色減號代表虧損。走勢圖可切換每日、累計淨收益及成交額，支援拖曳與方向鍵。
 2. [比價](https://weitsenyuu.github.io/dualbook/#market)　上方整股、下方零股，最佳報價在中間相遇。每股差 0.20 元，願意出這個價的買家卻只要 200 股。
 3. [分批賣出](https://weitsenyuu.github.io/dualbook/#sim)　用一張圖看懂掛賣 650 股、成交 10 股後，為什麼仍有 990 股。
 4. [委託管理](https://weitsenyuu.github.io/dualbook/#wait)　排隊估算怎麼處理未知資訊，接續委託為什麼差一股都不能早送。
@@ -22,7 +22,7 @@
 
 DualBook is a product case study exploring how I designed a mobile trading desk for Taiwan’s board-lot and odd-lot markets. The illustrations explain price comparison, partial fills, queue position and follow-up orders. The project timeline explains the decisions and the checks behind them.
 
-The results section shows daily buy and sell turnover rounded to NT$10,000, matched net estimates and period totals across manual and assisted trading, net of estimated fees and tax. The report is checked daily at 16:30 and 20:30 Taipei time. Order and fee examples are illustrative. The website cannot place orders.
+Two linked calendars show daily gains and losses alongside turnover. Each day is labeled with its value. The results section shows daily buy and sell turnover rounded to NT$10,000, matched net estimates and period totals across manual and assisted trading, net of estimated fees and tax. The report is checked daily at 16:30 and 20:30 Taipei time. Order and fee examples are illustrative. The website cannot place orders.
 
 ## Development
 
