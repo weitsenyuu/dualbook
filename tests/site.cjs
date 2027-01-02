@@ -1,7 +1,8 @@
 // node tests/site.cjs [url]   Chromium and WebKit, every page, both languages.
 const path = require('path'), { chromium, webkit } = require('playwright');
 const entry = process.argv[2] || 'file://' + path.resolve(__dirname, '../docs/index.html');
-const SIZES = [[390, 844], [375, 667], [320, 568], [430, 932], [844, 390], [820, 1180], [1280, 720], [1440, 900]];
+// The first four are iPhones inside Safari, where the address bar takes its share of the height.
+const SIZES = [[402, 713], [390, 664], [375, 553], [430, 740], [390, 844], [320, 568], [844, 340], [844, 390], [820, 1180], [1280, 720], [1440, 900]];
 const wait = (p, ms) => p.waitForTimeout(ms);
 const until = async (p, f, arg) => { for (let i = 0; i < 40; i++) { if (await p.evaluate(f, arg)) return true; await wait(p, 50); } return false; };
 
@@ -23,6 +24,17 @@ const layout = () => {
       for (const o of boxes) if (o.e !== e && box.l < o.r - 1 && box.r > o.l + 1 && box.t < o.b - 1 && box.b > o.t + 1) bad.push(`overlap: ${s} / ${o.s}`);
       boxes.push(box);
     }
+  }
+  /* Objects must not touch the header, the page bar, or the text around them. */
+  const things = [...page.querySelectorAll('.book,.steps li,.ticket:not(.gone),.order,.slip:not(.off),.log,.chips button,.act,.more,.switch,.pull,.dot')].map((e) => ({ e, r: e.getBoundingClientRect() })), name = (e) => (e.className || e.tagName) + ' ' + e.textContent.trim().slice(0, 10);
+  const meet = (a, b, by = 0) => a.left < b.right + by && a.right > b.left - by && a.top < b.bottom + by && a.bottom > b.top - by;
+  for (const { e, r } of things) {
+    for (const h of head) if (meet(r, { left: h.left, right: h.right, top: h.top + 12, bottom: h.bottom - 12 }, 2)) bad.push('object on header: ' + name(e));
+    if (meet(r, { left: bar.left, right: bar.right, top: bar.top + 15, bottom: bar.bottom - 15 }, 2)) bad.push('object on page bar: ' + name(e));
+    if (r.top < 0 || r.bottom > H || r.left < 0 || r.right > W) bad.push('object off screen: ' + name(e));
+    for (const b of boxes) if (!e.contains(b.e) && meet(r, { left: b.l, right: b.r, top: b.t, bottom: b.b }, 2)) bad.push(`object on text: ${name(e)} / ${b.s}`);
+    for (const b of boxes) if (e.contains(b.e) && (b.t < r.top || b.b > r.bottom || b.r > r.right)) bad.push(`text leaves object: ${name(e)} / ${b.s}`);
+    for (const o of things) if (o.e !== e && !e.contains(o.e) && !o.e.contains(e) && meet(r, o.r, -1)) bad.push(`objects overlap: ${name(e)} / ${name(o.e)}`);
   }
   const lit = page.querySelector('canvas') && getComputedStyle(page.firstElementChild);
   if (lit) { const mid = parseFloat(lit.getPropertyValue('--mid')) / 100 * H, half = parseFloat(lit.getPropertyValue('--gap')) / 2; for (const b of boxes) if (!b.e.closest('.inGap') && b.t < mid + half + 4 && b.b > mid - half - 4) bad.push('in the light: ' + b.s); }
@@ -55,6 +67,10 @@ async function run(type, args) {
         for (const n of [1, 2, 3]) { go(n); const from = performance.now(); while (performance.now() - from < 1100) { back = Math.max(back, last - reel.scrollTop); last = reel.scrollTop; still.forEach((list, k) => list.forEach((e) => { const y = e.getBoundingClientRect().top - pages[k].getBoundingClientRect().top, s = seen.get(e) || [y, y]; seen.set(e, [Math.min(s[0], y), Math.max(s[1], y)]); })); await new Promise(requestAnimationFrame); } }
         return Math.max(back, ...[...seen.values()].map(([a, b]) => b - a)); });
       await wait(q, 180); await q.evaluate(() => dispatchEvent(new Event('resize'))); const v = await run; await q.close(); return v; })(); ok(shift < 1, `text moves by itself while changing page: ${shift}px`);
+    { const q = await browser.newPage({ viewport: { width: 402, height: 713 } }); await q.goto(entry); await q.evaluate(() => go(2, false)); await until(q, () => step === 2);
+      const view = () => q.evaluate(() => [document.querySelector('#books').classList.contains('flipped'), document.querySelector('#apart').textContent]), a = await view(); ok(!a[0], 'flip page opens with the usual layout');
+      ok(await until(q, () => document.querySelector('#books').classList.contains('flipped')), 'then it flips'); ok(await until(q, (was) => document.querySelector('#apart').textContent !== was, a[1]) || await until(q, (was) => document.querySelector('#apart').textContent !== was, a[1]), 'then prices move');
+      await q.evaluate(() => go(6, false)); ok(await until(q, () => step === 6 && document.querySelector('#pair').classList.contains('wait')), 'next order waits'); ok(await until(q, () => document.querySelector('#pair').classList.contains('go')), 'next order goes'); await q.close(); }
     await p.evaluate(() => go(5, false)); await at(5); ok((await text('#ahead')) === '725', 'queue 725'); await p.click('#serve'); ok((await text('#ahead')) === '485', 'queue 485'); for (let i = 0; i < 4; i++) await p.click('#serve'); ok((await text('#ahead')) === '0', 'queue 0'); await p.click('#serve'); ok((await text('#ahead')) === '725', 'queue again');
     await p.evaluate(() => go(6, false)); await at(6); for (let i = 0; i < 4; i++) { await p.click(`[data-halt="${i}"]`); ok(await p.evaluate(() => document.querySelector('#pair').classList.contains('held')), 'halt ' + i); } await p.click('[data-halt="3"]'); ok(await p.evaluate(() => document.querySelector('#pair').classList.contains('go')), 'resume');
     await p.evaluate(() => go(7, false)); await at(7); for (const v of [6800, 6828, 6850]) { await p.locator('#price').fill(String(v)); ok(await p.evaluate((v) => { const s = [...document.querySelectorAll('.slip:not(.off)')].map((x) => +x.textContent); return s.length === split(v).parts.length && s.reduce((a, b) => a + b) === 1000; }, v), 'split ' + v); }
