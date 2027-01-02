@@ -2,7 +2,7 @@
 
 [閱讀雙盤作品集](https://weitsenyuu.github.io/dualbook/) · [English version](https://weitsenyuu.github.io/dualbook/?lang=en)
 
-[![示例動畫：整股賣 68.00，零股有人出 68.20，把整股翻過來後兩個價格相鄰。買到一張後，自動掛賣 650 股零股。](docs/demo.zh-TW.gif)](https://weitsenyuu.github.io/dualbook/)
+[![動畫：先看累計淨收益的曲線。接著是示例，整股賣 68.00、零股有人出 68.20，中間的價差是一道光。把整股翻過來，兩個價格就貼在一起。買到一張後，零股自動掛賣。](docs/demo.zh-TW.gif)](https://weitsenyuu.github.io/dualbook/)
 
 我在手機上交易台股時，總得在整股與零股兩個畫面之間切換。就算看見價差，願意出到我底價的人，也未必買得下整張。雙盤從這個問題開始，逐步整合行情、委託和成交核對。
 
@@ -26,7 +26,7 @@
 
 ## English
 
-[![Example animation: board lots sell at 68.00 while an odd-lot buyer bids 68.20. Flipping one book puts the two prices next to each other. Once a lot is bought, 650 odd-lot shares are offered for sale.](docs/demo.gif)](https://weitsenyuu.github.io/dualbook/?lang=en)
+[![Animation: the running net result as a glowing line, then an example. Board lots sell at 68.00 while an odd-lot buyer bids 68.20, and the gap between them is light. Flipping one book puts the two prices together. Once a lot is bought, odd lots are offered for sale automatically.](docs/demo.gif)](https://weitsenyuu.github.io/dualbook/?lang=en)
 
 DualBook is a product case study exploring how I designed a mobile trading desk for Taiwan’s board-lot and odd-lot markets. The illustrations explain price comparison, partial fills, queue position and follow-up orders. The project timeline explains the decisions and the checks behind them.
 
@@ -34,6 +34,6 @@ The site moves one full page per swipe, and draws the price gap as light between
 
 ## Development
 
-Open `docs/index.html` directly. The site uses HTML, CSS and JavaScript with no build step. With Node.js, Playwright, Chromium and WebKit installed, run `node tests/site.cjs`. An optional first argument selects the deployed URL. The checks cover both languages, eight screen sizes, page moves, the draggable dots, every control, and external requests.
+Open `docs/index.html` directly. The site uses HTML, CSS and JavaScript with no build step. With Node.js, Playwright, Chromium and WebKit installed, run `node tests/site.cjs`. An optional first argument selects the deployed URL. The checks cover both languages, eleven screen sizes, page moves, the draggable dots, every control, and external requests.
 
 [Design notes](DESIGN.md) · [References](REFERENCES.md) · [Third-party licences](docs/licenses.txt)
