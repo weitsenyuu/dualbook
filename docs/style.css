@@ -5,14 +5,15 @@
   --lift:0 1px 1px #10131a0f,0 2px 6px #10131a0d,0 14px 32px -10px #10131a26;
   --in:cubic-bezier(.2,.8,.2,1);--move:cubic-bezier(.5,0,.1,1);--edge:24px;
   font-family:Geist,"PingFang TC","Noto Sans TC",system-ui,sans-serif;color:var(--text);background:#08090b;
-  scroll-snap-type:y mandatory;-webkit-text-size-adjust:100%;text-autospace:normal;-webkit-font-smoothing:antialiased;scrollbar-width:none}
+  height:100%;overflow:hidden;-webkit-text-size-adjust:100%;text-autospace:normal;-webkit-font-smoothing:antialiased}
 ::-webkit-scrollbar{display:none}
-*{box-sizing:border-box;margin:0}body{overscroll-behavior-y:none}
+*{box-sizing:border-box;margin:0}body{height:100%;overflow:hidden}
+#reel{position:fixed;inset:0;overflow:hidden auto;scroll-snap-type:y mandatory;overscroll-behavior:none;scrollbar-width:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}a{color:inherit;text-decoration:none}
 :focus-visible{outline:2px solid #2f7bff;outline-offset:3px;border-radius:6px}ol{list-style:none;padding:0}em{font-style:normal}
 
 /* Page */
-.page{height:100vh;height:100svh;position:relative;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#fff}
+.page{height:100%;position:relative;overflow:hidden;scroll-snap-align:start;scroll-snap-stop:always;background:#fff}
 .page:is(#p-sell,#p-next,#p-split,#p-story){background:var(--ground)}.page.dark{background:#08090b;color:#fff}
 .in{height:100%;display:flex;flex-direction:column;padding:68px var(--edge) 76px;position:relative}
 .copy{position:relative;z-index:1}

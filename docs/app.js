@@ -122,6 +122,7 @@ function render() {
   lights.length = 0; $$('canvas[data-light]').forEach((c) => { const draw = Light.start(c), box = c.parentElement; box.classList.toggle('plain', !draw); lights.push({ id: c.dataset.light, draw, box }); });
   const keep = Math.max(step, 0); step = -1;
   showFlip(flipped); showGap(); showQueue(); showHalt(halt); showSplit(); drawChart(); showDay(day); showStory(story); arrive(keep);
+  for (const l of lights) { const s = now[l.id] || aim[l.id]; l.box.style.setProperty('--gap', s.gap + 'px'); l.box.style.setProperty('--power', clamp(s.power)); }
 }
 
 /* What each page shows. */
@@ -180,14 +181,14 @@ function replay() {
 const lights = [], aim = { open: null, gap: null, end: null }, now = {};
 const wide = () => innerWidth >= 840;
 function lightFor() { const n = kept().net, full = SPREADS[spread] / 50; return { gap: 4 + full * (wide() ? 84 : 72), power: n > 0 ? .85 + .3 * clamp(n / 350) : .1, heat: n > 0 ? 1 : 0 }; }
-function targets() { aim.open = { gap: STEPS[step] === 'open' ? 40 : 1.5, power: STEPS[step] === 'open' ? 1 : .35, heat: 1 }; aim.gap = lightFor(); aim.end = { gap: step === LAST ? 2.5 : 30, power: step === LAST ? 1 : .6, heat: 1 }; }
+function targets() { aim.open = { gap: 40, power: 1, heat: 1 }; aim.gap = lightFor(); aim.end = { gap: step === LAST ? 2.5 : 30, power: step === LAST ? 1 : .6, heat: 1 }; }
 let clock = 0;
 function tick(ms) {
   const dt = Math.min(.05, (ms - clock) / 1000 || 0); clock = ms;
   for (const l of lights) {
     const r = l.box.getBoundingClientRect(), to = aim[l.id]; if (!to || r.bottom < 1 || r.top > innerHeight - 1) continue;
-    const s = now[l.id] ||= l.id === 'open' ? { gap: 1, power: 0, heat: 1 } : { ...to };
-    const ease = reduce.matches ? 1 : 1 - Math.exp(-dt * (l.id === 'open' ? 3.4 : 8)); for (const k in to) s[k] += (to[k] - s[k]) * ease;
+    const s = now[l.id] ||= { ...to };
+    const ease = reduce.matches ? 1 : 1 - Math.exp(-dt * 8); for (const k in to) s[k] += (to[k] - s[k]) * ease;
     const mid = parseFloat(getComputedStyle(l.box).getPropertyValue('--mid')) / 100 * r.height;
     l.box.style.setProperty('--gap', s.gap.toFixed(2) + 'px'); l.box.style.setProperty('--power', clamp(s.power).toFixed(3));
     l.draw?.({ ...s, mid, time: reduce.matches ? 2 : ms / 1000 % 600 });
@@ -195,17 +196,20 @@ function tick(ms) {
   requestAnimationFrame(tick);
 }
 
-/* Moving between pages: native snap, with one page per wheel gesture. */
+/* Moving between pages: native snap, with one page per wheel gesture. #reel scrolls instead of the document,
+   so a phone's address bar stays put and never resizes the page in the middle of a swipe. */
+const reel = $('#reel');
 function arrive(i) {
   if (i === step) return; step = i; const dark = DARK.has(i);
   root.classList.toggle('onDark', dark); $('meta[name=theme-color]').content = dark ? '#08090b' : ['sell', 'next', 'split', 'story'].includes(STEPS[i]) ? '#f3f4f6' : '#ffffff';
   $$('.page').forEach((p, k) => p.classList.toggle('on', k === i));
   const bar = $('.bar'); [...bar.children].forEach((x, k) => x.classList.toggle('on', k === i)); bar.setAttribute('aria-valuenow', i + 1); bar.setAttribute('aria-valuetext', NAMES()[i]); targets();
 }
-const go = (i, smooth = true) => { i = clamp(i, 0, LAST); scrollTo({ top: i * size, behavior: smooth && !reduce.matches ? 'smooth' : 'instant' }); return i; };
+const go = (i, smooth = true) => { i = clamp(i, 0, LAST); reel.scrollTo({ top: i * size, behavior: smooth && !reduce.matches ? 'smooth' : 'instant' }); return i; };
 let resizing = false, goal = -1;
-addEventListener('scroll', () => { if (!resizing) arrive(clamp(Math.round(scrollY / size), 0, LAST)); }, { passive: true });
-addEventListener('resize', () => { const at = step; resizing = true; size = $('.page').offsetHeight; go(at, false); requestAnimationFrame(() => { size = $('.page').offsetHeight; go(at, false); resizing = false; targets(); showQueue(); }); });
+reel.addEventListener('scroll', () => { if (!resizing) arrive(clamp(Math.round(reel.scrollTop / size), 0, LAST)); }, { passive: true });
+let across = innerWidth;
+addEventListener('resize', () => { if ($('.page').offsetHeight === size && innerWidth === across) return; across = innerWidth; const at = step; resizing = true; size = $('.page').offsetHeight; go(at, false); requestAnimationFrame(() => { size = $('.page').offsetHeight; go(at, false); resizing = false; targets(); showQueue(); }); });
 let wheelAt = 0, wheelBusy = 0;
 addEventListener('wheel', (e) => {
   if (e.ctrlKey || $('#sheet').open) return; e.preventDefault(); const t0 = performance.now(), fresh = t0 - wheelAt > 140; wheelAt = t0;
