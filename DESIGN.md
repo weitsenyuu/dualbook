@@ -1,42 +1,50 @@
 ---
 version: alpha
 name: DualBook
-description: 用一顆 1,000 塊的立方體講完雙盤
+description: 兩塊板子中間透光的縫，就是價差
 colors:
-  red: "#e8311f"
-  ink: "#0b0f16"
-  blue: "#1e3cff"
-  gold: "#ffb21a"
-  green: "#00795a"
-  bone: "#f6f1e6"
+  night: "#08090b"
+  ink: "#0d0f13"
+  text: "#15171c"
+  soft: "#62666f"
+  ground: "#f3f4f6"
+  light: "#fff6ea"
+  red: "#e5382a"
+  green: "#12805c"
 typography:
-  word: { fontFamily: "Glow Sans TC Compressed ExtraBold", fontSize: 200px, fontWeight: 400, lineHeight: 1 }
-  number: { fontFamily: "Glow Sans TC Compressed ExtraBold", fontSize: 64px, fontWeight: 400, lineHeight: 1.12 }
-  body: { fontFamily: "system-ui, PingFang TC, sans-serif", fontSize: 16px, fontWeight: 500, lineHeight: 1.6 }
+  price: { fontFamily: "Geist", fontSize: 104px, fontWeight: 500, lineHeight: 0.74 }
+  headline: { fontFamily: "Geist, PingFang TC", fontSize: 30px, fontWeight: 600, lineHeight: 1.32 }
+  body: { fontFamily: "Geist, PingFang TC", fontSize: 16px, fontWeight: 400, lineHeight: 1.65 }
 ---
 # 雙盤展示設計
 
-一張股票是 1,000 股，所以整站只有一顆由 1,000 個方塊組成的立方體。每滑一格，同一批方塊重新排成下一件事：炸成零股、兩盤翻面、排隊、切成 22 組、疊成每天的收益。共 16 格。
+整股和零股是兩塊板子，中間的價差是透出來的光。價差越大，縫越寬、光越強。扣完費稅沒有剩，光就熄掉。這個畫面只屬於雙盤，開場、費稅和結尾都用它，其他頁只在「正在進行的那一筆」留一點光。
 
-## 三層
+## 怎麼來的
 
-1. 最底是會捲動的色頁，每頁一個撐滿畫面的大字。
-2. 中間是固定的 3D 舞台，方塊壓在大字前面。
-3. 最上面是一個數字和一兩句話。手機上大字的高度會自動讓給最長的那段文字。
+2027-01-02 用手機尺寸看過二十個產品網站，歸納出四件事：
 
-## 方塊的數量是真的
+1. 標題是一句人話，多半 32 到 45px。
+2. 每段只放一個東西，從產品切一小塊放大，不重要的部分用灰條帶過。
+3. 底色安靜，強調色只給一個地方。
+4. 有一個別人沒有的畫面。
 
-- 價差頁：每股賺同樣的錢，灰色方塊的比例就是費稅占的比例。
-- 拆單頁：每一堆的方塊數就是那筆委託的股數，拉價格會即時重算。
-- 成績頁：最近十二週，方塊按每天賺賠的金額比例分配，每天至少一塊。
-- 累積頁：一階是一天，高度是當天的累計。
+名單在 REFERENCES.md。
 
-## 互動
+## 規則
 
-一次滑一格。左右撥動可以轉方塊，點一柱看那天，底部那排小方塊可以拖。減少動態偏好開啟時，方塊直接換成下一個樣子。沒有 3D 功能的瀏覽器仍看得到大字與文字。
+- 共十頁，一次滑一頁，用瀏覽器原生的捲動對齊。底部圓點可以拖。
+- 光只代表賺得到的價差或正在進行的委託，不拿來裝飾。
+- 每頁一個東西、一句標題、最多三行說明。能操作的東西放在說明旁邊。
+- 數字用 Geist 的等寬數字，價格和損益是全頁最大的字。
+- 紅色是賺，綠色是賠，依台灣習慣。
+- 報價、股數是示例，成績頁是真實紀錄。
+- 光用一支小型著色器畫，只在看得到時才畫。瀏覽器不支援就改用一般的發光底色。
+- 減少動態偏好開啟時，直接顯示結果。
 
 ## 不要（本人 2027-01-02）
 
 - 第一版：漸層、大圓球、整塊色塊的介面元件，不精細。
-- 第二版：標題、說明、下面一張圖，每頁同一個版型，「你在做 PPT」。
+- 第二版：細線圖，標題、說明、下面一張圖，每頁同一個版型，「你在做 PPT」。
+- 第三版：滿版巨字加 3D 方塊，「這是我看過第二醜的」「去看看別人是怎麼做的」。
 - 把交易台的畫面整個搬上來。只講概念。

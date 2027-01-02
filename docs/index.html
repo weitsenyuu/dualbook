@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#e8311f">
-<meta name="description" content="雙盤 DualBook｜我從台股交易經驗出發，設計雙市場報價、分批賣出與接續委託。查看每日配對淨收益與成交額熱力圖。">
+<meta name="theme-color" content="#08090b">
+<meta name="description" content="同一檔台股，整股和零股常有兩個價格。雙盤把兩邊擺在一起，買到整張後自動賣零股。看它怎麼運作，以及每天實際的收益。">
 <meta property="og:type" content="website">
 <meta property="og:title" content="雙盤 DualBook｜台股整零股交易系統">
 <meta property="og:description" content="雙市場報價、分批賣出與接續委託的互動作品展示。">
@@ -17,17 +17,15 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://weitsenyuu.github.io/dualbook/social-preview.png">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>雙盤 DualBook · 整零股交易系統</title>
+<title>雙盤 DualBook：整股買，零股賣</title>
 <link rel="icon" href="mark.svg">
-<link rel="stylesheet" href="style.css?v=cube">
-<script defer src="daily.js?v=cube"></script>
-<script defer src="three.min.js?v=cube"></script>
-<script defer src="scene.js?v=cube"></script>
-<script defer src="app.js?v=cube"></script>
+<link rel="stylesheet" href="style.css?v=gap">
+<script defer src="daily.js?v=gap"></script>
+<script defer src="light.js?v=gap"></script>
+<script defer src="app.js?v=gap"></script>
 </head>
 <body>
 <main id="reel"></main>
-<canvas id="stage" aria-hidden="true"></canvas>
 <div id="front"></div>
 <dialog aria-labelledby="sheetTitle" id="sheet"></dialog>
 <noscript>請開啟 JavaScript 瀏覽雙盤。Please enable JavaScript to explore DualBook.</noscript>
