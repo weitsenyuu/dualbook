@@ -17,9 +17,19 @@ async function run(engine) {
     page.setDefaultTimeout(6000);
     await page.goto(entry, { timeout: 30000 });
     const last = await page.evaluate(() => LAST);
-    const at = async (n) => page.waitForFunction((x) => step === x && !moving, n);
+    const at = async (n) => {   // polled from here: the page's own security policy blocks waitForFunction
+      for (const end = Date.now() + 6000; Date.now() < end; await page.waitForTimeout(15)) if (await page.evaluate((x) => step === x && !moving, n)) return;
+      assert.fail('never reached page ' + (n + 1));
+    };
+    const resize = async (width, height) => {   // wait for the page's own resize handler, or it scrolls back later
+      await page.setViewportSize({ width, height });
+      for (let k = 0; k < 200 && await page.evaluate((h) => size !== h, height); k++) await page.waitForTimeout(10);
+    };
     const show = async (n) => { await page.evaluate((x) => go(x), n); await at(n); };
-    const has = async (sel, value) => assert.ok((await page.innerText(sel)).includes(value), `${sel} missing ${value}`);
+    const has = async (sel, value) => {   // WebKit reports the scroll a frame after the drag
+      for (let k = 0; k < 60 && !(await page.innerText(sel)).includes(value); k++) await page.waitForTimeout(16);
+      assert.ok((await page.innerText(sel)).includes(value), `${sel} missing ${value}`);
+    };
 
     // The daily file, as the trading desk writes it
     const { snapshot, sum } = await page.evaluate(() => ({ snapshot: daily, sum: daily.days.reduce((s, r) => s + r[2], 0) }));
@@ -34,25 +44,29 @@ async function run(engine) {
     for (const lang of ['zh-Hant', 'en']) {
       assert.equal(await page.getAttribute('html', 'lang'), lang);
       for (const [width, height] of SIZES) {
-        await page.setViewportSize({ width, height });
+        await resize(width, height);
         for (let n = 0; n <= last; n++) {
           await show(n);
           const bad = await page.evaluate(() => {
-            const floor = document.querySelector('.track').getBoundingClientRect().top;
-            return [...document.querySelectorAll('.page.on h1,.page.on h2,.page.on p,.page.on button,.page.on a,.page.on input')]
+            const floor = document.querySelector('.bar').getBoundingClientRect().top;
+            return [...document.querySelectorAll('.page.on :is(h1,h2,p,button,a,input,.fig > *,.row,.best,.read b)')]
               .filter((e) => !e.closest('[data-off]') && e.getClientRects().length)
               .map((e) => [e, e.getBoundingClientRect()]).filter(([, r]) => r.left < -1 || r.right > innerWidth + 1 || r.bottom > floor)
               .map(([e, r]) => [e.tagName, e.textContent.trim().slice(0, 16), Math.round(r.right), Math.round(r.bottom)]);
           });
-          assert.deepEqual(bad, [], `${lang} ${width}x${height} page ${n + 1}`);
+          if (bad.length) errors.push(`${lang} ${width}x${height} page ${n + 1} ` + JSON.stringify(bad));
         }
       }
       if (lang !== 'en') await page.click('#lang');
     }
     await page.click('#lang');
 
+    // Only the current page is on screen, and the two sides of the calendar never show together
+    await show(8);
+    assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.page *')].filter((e) => getComputedStyle(e).visibility === 'visible' && !e.closest('#p-sell')).length), 0);
+
     // The bar: drag, click and arrow keys
-    await page.setViewportSize({ width: 1280, height: 720 });
+    await resize(1280, 720);
     await show(last);
     const rail = await page.locator('.track').boundingBox(), y = rail.y + rail.height / 2;
     await page.mouse.move(rail.x + rail.width, y); await page.mouse.down();
