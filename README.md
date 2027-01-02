@@ -8,13 +8,13 @@
 
 ## 從交易經驗到產品設計
 
-介紹網站一次滑一頁，底部的長條可以拖著換頁。
+一張股票是 1,000 股，介紹網站就用 1,000 個方塊講完整件事。一次滑一格，左右撥動可以轉，底部那排小方塊可以拖。
 
-1. [看實績](https://weitsenyuu.github.io/dualbook/#days)　每日淨收益與成交額各一張熱力圖，點一格看那天的數字，接著看[累計](https://weitsenyuu.github.io/dualbook/#trend)。
-2. [比價](https://weitsenyuu.github.io/dualbook/#market)　上方整股、下方零股，最佳報價在中間相遇。每股差 0.20 元，願意出這個價的買家卻只要 200 股。
+1. [看實績](https://weitsenyuu.github.io/dualbook/#days)　最近十二週，一柱是一天，點一柱看那天的淨收益與成交額，接著看[累計](https://weitsenyuu.github.io/dualbook/#total)。
+2. [比價](https://weitsenyuu.github.io/dualbook/#flip)　上方整股、下方零股，最佳報價在中間相遇。每股差 0.20 元，願意出這個價的買家卻只要 200 股。
 3. [成交掃賣](https://weitsenyuu.github.io/dualbook/#sell)　整股買單全部成交後，主機看零股買盤，達到底價就掛賣。
 4. [排隊](https://weitsenyuu.github.io/dualbook/#queue)與[接著賣](https://weitsenyuu.github.io/dualbook/#next)　排隊估算怎麼處理未知資訊，接續委託什麼時候送、什麼時候停。
-5. [費稅](https://weitsenyuu.github.io/dualbook/#cost)　拉價差，看要差多少才有賺。
+5. [費稅](https://weitsenyuu.github.io/dualbook/#gap)　拉價差，看要差多少才有賺。
 6. [自動拆單](https://weitsenyuu.github.io/dualbook/#split)　1,000 股依價格拆成好幾組，例如 68.28 元時拆 22 組，每組手續費與稅的零頭都捨去。
 7. [開發歷程](https://weitsenyuu.github.io/dualbook/#story)　遇到什麼、怎麼改、怎麼驗證。
 
@@ -30,10 +30,10 @@
 
 DualBook is a product case study exploring how I designed a mobile trading desk for Taiwan’s board-lot and odd-lot markets. The illustrations explain price comparison, partial fills, queue position and follow-up orders. The project timeline explains the decisions and the checks behind them.
 
-The site moves one full page per swipe, with a draggable bar at the bottom. Two weekly heat maps show daily net results and turnover, followed by a running total. Fee and order-splitting figures are calculated on the page. The results section shows daily buy and sell turnover rounded to NT$10,000, matched net estimates and period totals across manual and assisted trading, net of estimated fees and tax. The report is checked daily at 16:30 and 20:30 Taipei time. Order and fee examples are illustrative. The website cannot place orders.
+The site moves one full page per swipe, and the same 1,000 blocks, one for each share in a board lot, rearrange into the next idea. Drag sideways to turn them. The last twelve weeks appear as one column per day, followed by a running total. Fee and order-splitting figures are calculated on the page. The results section shows daily buy and sell turnover rounded to NT$10,000, matched net estimates and period totals across manual and assisted trading, net of estimated fees and tax. The report is checked daily at 16:30 and 20:30 Taipei time. Order and fee examples are illustrative. The website cannot place orders.
 
 ## Development
 
-Open `docs/index.html` directly. The site uses HTML, CSS and JavaScript with no build step. With Node.js, Playwright, Chromium and WebKit installed, run `node tests/site.cjs`. An optional first argument selects the deployed URL. The checks cover both languages, six screen sizes, page moves, the draggable bar, figures, arithmetic, and external requests.
+Open `docs/index.html` directly. The site uses HTML, CSS and JavaScript with no build step; `docs/three.min.js` is a prebuilt subset of three.js. With Node.js, Playwright, Chromium and WebKit installed, run `node tests/site.cjs`. An optional first argument selects the deployed URL. The checks cover both languages, seven screen sizes, page moves, the block count, the draggable bar, both sliders, and picking a day.
 
-[Design notes](DESIGN.md) · [References](REFERENCES.md)
+[Design notes](DESIGN.md) · [References](REFERENCES.md) · [Third-party licences](docs/licenses.txt)

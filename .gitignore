@@ -5,6 +5,8 @@
 !/docs/*.css
 !/docs/*.js
 !/docs/*.svg
+!/docs/*.woff2
+!/docs/licenses.txt
 !/docs/.nojekyll
 !/README.md
 !/REFERENCES.md

@@ -5,3 +5,8 @@
 - [Playwright](https://github.com/microsoft/playwright) (Apache-2.0) is an optional local test runner. It is not served to visitors.
 - Performance figures are author-approved daily aggregates for matched sessions. Quotes, order diagrams and the fee example are illustrative. No individual trade records or production code are included.
 - [W3C on use of color](https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html) and [Observable Plot cell marks](https://observablehq.com/plot/marks/cell) informed the signed values and aligned calendar grids. Native HTML buttons and original SVG keep both maps accessible without external chart packages. No code or assets were copied.
+
+## 2027-01-02, the cube
+
+- [three.js](https://github.com/mrdoob/three.js) 0.188.0 (MIT) draws the blocks. `docs/three.min.js` is an esbuild bundle of only the classes `docs/scene.js` uses, served from this site.
+- [Glow Sans](https://github.com/welai/glow-sans) 0.93 (SIL OFL 1.1), TC Compressed ExtraBold, subset to the words and figures shown. Licence texts are in `docs/licenses.txt`.
