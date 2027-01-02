@@ -231,7 +231,7 @@ const go = (i, smooth = true) => { i = clamp(i, 0, LAST); reel.scrollTo({ top: i
 let resizing = false, goal = -1;
 reel.addEventListener('scroll', () => { if (!resizing) arrive(clamp(Math.round(reel.scrollTop / size), 0, LAST)); }, { passive: true });
 let across = innerWidth;
-addEventListener('resize', () => { if ($('.page').offsetHeight === size && innerWidth === across) return; across = innerWidth; const at = step; resizing = true; size = $('.page').offsetHeight; go(at, false); requestAnimationFrame(() => { size = $('.page').offsetHeight; go(at, false); resizing = false; targets(); showQueue(); }); });
+addEventListener('resize', () => { if (!$('.page') || $('.page').offsetHeight === size && innerWidth === across) return; across = innerWidth; const at = step; resizing = true; size = $('.page').offsetHeight; go(at, false); requestAnimationFrame(() => { size = $('.page').offsetHeight; go(at, false); resizing = false; targets(); showQueue(); }); });
 let wheelAt = 0, wheelBusy = 0;
 addEventListener('wheel', (e) => {
   if (e.ctrlKey || $('#sheet').open) return; e.preventDefault(); const t0 = performance.now(), fresh = t0 - wheelAt > 140; wheelAt = t0;
@@ -258,5 +258,9 @@ addEventListener('click', (e) => {
   else if ('open' in d) $('#sheet').showModal(); else if ('close' in d) $('#sheet').close();
 });
 
-render(); size = $('.page').offsetHeight; requestAnimationFrame(tick);
-{ const old = { lot: 'open', odd: 'open', far: 'flip', market: 'flip', cost: 'gap', again: 'sell', stop: 'next', trend: 'days', total: 'days' }, id = location.hash.slice(1), at = STEPS.indexOf(old[id] || id); if (at > 0) go(at, false); else replay(); }
+/* Safari can run this script before the stylesheet arrives. Measuring then gives the wrong page height, so wait for it. */
+(function boot() {
+  if (getComputedStyle(reel).position !== 'fixed') return void setTimeout(boot, 16);
+  render(); size = $('.page').offsetHeight; requestAnimationFrame(tick);
+  const old = { lot: 'open', odd: 'open', far: 'flip', market: 'flip', cost: 'gap', again: 'sell', stop: 'next', trend: 'days', total: 'days' }, id = location.hash.slice(1), at = STEPS.indexOf(old[id] || id); if (at > 0) go(at, false); else replay();
+})();

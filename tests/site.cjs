@@ -49,7 +49,7 @@ async function run(type, args) {
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }), p = await ctx.newPage();
     p.on('pageerror', (e) => errors.push('page error ' + e.message)); p.on('console', (m) => m.type() === 'error' && errors.push('console ' + m.text()));
     p.on('request', (r) => { if (!/^(blob|data):/.test(r.url()) && !r.url().startsWith(new URL('.', entry).href)) errors.push('external request ' + r.url()); });
-    await p.goto(entry + (lang ? '?lang=en' : '')); await p.evaluate(() => document.fonts.ready); return p;
+    await p.goto(entry + (lang ? '?lang=en' : '')); await p.evaluate(() => document.fonts.ready); ok(await until(p, () => !!document.querySelector('.page')), 'page not built'); return p;
   };
   const look = async ([w, h, lang]) => {
     const p = await open(w, h, lang);
@@ -82,7 +82,16 @@ async function run(type, args) {
     await p.setViewportSize({ width: 844, height: 390 }); await wait(p, 300); ok(await p.evaluate(() => step === 9 && Math.abs(reel.scrollTop - 9 * innerHeight) < 2), 'rotate keeps the page'); await p.context().close();
     for (const [h, i] of [['trend', 0], ['market', 2], ['cost', 3], ['stop', 6]]) { const q = await browser.newPage(); await q.goto(entry + '#' + h); ok(await until(q, (i) => step === i, i), 'old link #' + h); await q.close(); }
   };
-  const jobs = [use, ...SIZES.flatMap(([w, h]) => [0, 1].map((l) => () => look([w, h, l])))];
+  // Safari may run the script before a slow stylesheet arrives. Page heights must still be right.
+  const slow = async () => {
+    const docs = path.resolve(__dirname, '../docs'), server = require('http').createServer((q, a) => { const f = path.join(docs, path.normalize(new URL(q.url, 'http://x').pathname).replace(/\/$/, '/index.html')); setTimeout(() => require('fs').readFile(f, (e, d) => { a.writeHead(e ? 404 : 200, { 'content-type': { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml' }[path.extname(f)] || 'application/octet-stream' }); a.end(d); }), f.endsWith('.css') ? 500 : 0); });
+    await new Promise((y) => server.listen(0, '127.0.0.1', y));
+    for (const hash of ['', '#sell']) { const q = await browser.newPage({ viewport: { width: 402, height: 713 } }); await q.goto(`http://127.0.0.1:${server.address().port}/${hash}`, { waitUntil: 'commit' });
+      ok(await until(q, () => typeof size === 'number' && !!document.querySelector('.page.on') && getComputedStyle(document.querySelector('#reel')).position === 'fixed'), 'slow stylesheet: page not built'); await wait(q, 200);
+      ok(await q.evaluate((i) => size === innerHeight && step === i && Math.abs(reel.scrollTop - i * size) < 2, hash ? 4 : 0), 'slow stylesheet ' + hash + ': wrong page height or position ' + await q.evaluate(() => [size, innerHeight, step])); await q.close(); }
+    server.close();
+  };
+  const jobs = [use, slow, ...SIZES.flatMap(([w, h]) => [0, 1].map((l) => () => look([w, h, l])))];
   await Promise.all([1, 2, 3, 4].map(async () => { while (jobs.length) await jobs.shift()(); })); await browser.close();
   console.log(`${name} ${errors.length ? 'FAIL\n  ' + errors.join('\n  ') : 'PASS'} (10 pages, ${SIZES.length} sizes, 2 languages, controls, links)`); return errors.length;
 }
