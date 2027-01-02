@@ -57,9 +57,9 @@ const STORY = () => [
   ['12.29', t('買到整張，自動掃賣', 'Buy a lot, sweep the odd lots'), t('不用再盯著買盤一筆一筆賣。後端 3,941 項測試通過。', 'No more watching bids one by one. 3,941 backend tests passed.')],
 ];
 const HALTS = () => [t('前一筆被改過', 'First order changed'), t('主機重啟', 'Host restarted'), t('60 秒送不出去', 'Not sent in 60 s'), t('券商沒回覆', 'No broker reply')];
-const STEPS = ['open', 'flip', 'gap', 'sell', 'queue', 'next', 'split', 'days', 'story', 'end'];
-const NAMES = () => [t('開場', 'Opening'), t('翻面', 'Flip'), t('費稅', 'Costs'), t('自動掃賣', 'Sweep'), t('排隊', 'Queue'), t('接著賣', 'Follow-up'), t('拆單', 'Splitting'), t('成績', 'Results'), t('開發歷程', 'Process'), t('結尾', 'End')];
-const LAST = STEPS.length - 1, DARK = new Set([0, 2, 4, 9]);
+const STEPS = ['days', 'open', 'flip', 'gap', 'sell', 'queue', 'next', 'split', 'story', 'end'];
+const NAMES = () => [t('成績', 'Results'), t('價差', 'The gap'), t('翻面', 'Flip'), t('費稅', 'Costs'), t('自動掃賣', 'Sweep'), t('排隊', 'Queue'), t('接著賣', 'Follow-up'), t('拆單', 'Splitting'), t('開發歷程', 'Process'), t('結尾', 'End')];
+const LAST = STEPS.length - 1, DARK = new Set(['days', 'open', 'gap', 'queue', 'end'].map((id) => STEPS.indexOf(id)));
 const TICK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 8.4l2.7 2.6L12 5.4"/></svg>';
 
 /* One book as five rows. Only the best price is legible; the rest is there to show distance. */
@@ -69,7 +69,7 @@ const PAGES = () => ({
     <div class="slab up"><b class="price">68.00</b><span>${t('整股賣價', 'Board-lot ask')}</span></div>
     <div class="inGap"><span>${t('每股差', 'Gap per share')}</span><span>${t('0.20 元', 'NT$0.20')}</span></div>
     <div class="slab down"><b class="price">68.20</b><span>${t('零股買價', 'Odd-lot bid')}</span></div>
-    <div class="copy"><h1>${t('同一檔股票，兩個價格。<br>我賺中間這道縫。', 'One stock, two prices.<br>I trade the gap.')}</h1><p>${t('雙盤把整股和零股擺在一起看，是我每天自己在用的台股交易工具。', 'DualBook puts Taiwan’s board-lot and odd-lot markets side by side. I built it, and I use it every trading day.')}</p></div>`,
+    <div class="copy"><h2>${t('同一檔股票，兩個價格。<br>我賺中間這道縫。', 'One stock, two prices. <br>I trade the gap.')}</h2><p>${t('雙盤把整股和零股擺在一起看，是我每天自己在用的台股交易工具。', 'DualBook puts Taiwan’s board-lot and odd-lot markets side by side. I built it, and I use it every trading day.')}</p></div>`,
   flip: `<div class="object"><div class="books" id="books">${book(t('整股賣價', 'Board-lot ask'), 'ask', '68.00', [46, 78, 58, 88, 66])}<div class="seam"><span>${t('差 0.20', '0.20 apart')}</span></div>${book(t('零股買價', 'Odd-lot bid'), 'bid', '68.20', [38, 64, 84, 52, 74])}</div></div>
     <div class="copy"><h2>${t('翻過來，<br>兩個價格就貼在一起。', 'Flip one book and the prices touch.')}</h2><p>${t('一般的排法，最好的兩個價格隔了四行，要上下找。把整股倒過來，差多少直接看到。', 'The usual layout keeps the two best prices four rows apart. Turn one book over and the gap is right there.')}</p>
     <div class="switch" role="group" aria-label="${t('排法', 'Layout')}"><button type="button" data-flip="0">${t('一般排法', 'Usual')}</button><button type="button" data-flip="1">${t('雙盤', 'DualBook')}</button></div></div>`,
@@ -92,7 +92,7 @@ const PAGES = () => ({
   split: `<div class="object"><div class="slips" id="slips">${'<div class="slip"><b></b><i></i><i></i></div>'.repeat(MOST)}</div></div>
     <div class="copy"><h2><span id="splitHead"></span></h2><p>${t('手續費和稅的零頭都會捨去，拆得剛好，每張都少付一點。差一分錢，拆法就不一樣。', 'Fees and tax drop the cents on each order, so the right split saves a little every time. One cent changes it.')}</p>
     <label class="pull"><span>${t('賣價', 'Price')}<b id="priceValue"></b></span><input type="range" id="price" min="${PRICES[0]}" max="${PRICES[1]}" value="${price}" aria-label="${t('賣價', 'Price')}"></label></div>`,
-  days: `<div class="copy"><h2>${t('這是真的交易。', 'These are real trades.')}</h2><strong class="sum" id="sum"></strong><p id="dayText"></p></div>
+  days: `<div class="copy"><h1>${t('這是真的交易。', 'These are real trades.')}</h1><p class="lead">${t('用自己做的雙盤，賺整股和零股的價差。', 'Made with DualBook, the tool I built to trade the gap.')}</p><strong class="sum" id="sum"></strong><p id="dayText"></p></div>
     <div class="chart" id="chart" role="slider" tabindex="0" aria-label="${t('選擇日期', 'Choose a day')}" aria-valuemin="1" aria-valuemax="${rows.length}"><svg preserveAspectRatio="none" aria-hidden="true"></svg><i class="hair"></i><i class="dot"></i></div>
     <div class="foot"><div class="chips"><button type="button" data-day="${best}">${t('賺最多', 'Best day')}</button>${losses ? `<button type="button" data-day="${worst}">${t('賠最多', 'Worst day')}</button>` : ''}<button type="button" data-day="${rows.length - 1}">${t('最近', 'Latest')}</button></div><button type="button" class="more" data-open>${t('收益怎麼算', 'How net is calculated')}</button></div>`,
   story: `<div class="copy"><h2>${t('哪裡卡住，就改哪裡。', 'Wherever it got in my way, I changed it.')}</h2></div>
@@ -157,7 +157,7 @@ const top0 = Math.max(0, ...running), low0 = Math.min(0, ...running), chartY = (
 function drawChart() {
   const n = Math.max(1, running.length - 1), line = running.map((v, i) => `${(i / n * 1000).toFixed(1)} ${chartY(v).toFixed(2)}`).join('L');
   $('#chart svg').setAttribute('viewBox', '0 0 1000 100');
-  $('#chart svg').innerHTML = `<defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0402f" stop-opacity=".2"/><stop offset="1" stop-color="#f0402f" stop-opacity="0"/></linearGradient><clipPath id="past"><rect x="0" y="-10" height="120"/></clipPath></defs><path class="rest" d="M${line}"/><g clip-path="url(#past)"><path fill="url(#wash)" d="M${line}L1000 100L0 100Z"/><path class="done" d="M${line}"/></g>`;
+  $('#chart svg').innerHTML = `<defs><linearGradient id="wash" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0402f" stop-opacity=".26"/><stop offset=".7" stop-color="#f0402f" stop-opacity="0"/></linearGradient><clipPath id="past"><rect x="0" y="-10" height="120"/></clipPath></defs><path class="rest" d="M${line}"/><g clip-path="url(#past)"><path fill="url(#wash)" d="M${line}L1000 100L0 100Z"/><path class="done" d="M${line}"/></g>`;
 }
 function showDay(i) {
   day = clamp(i, 0, rows.length - 1); const [d, wan, v] = rows[day], at = day / Math.max(1, rows.length - 1), last = day === rows.length - 1, c = $('#chart');
@@ -169,11 +169,18 @@ function showDay(i) {
 }
 function showStory(i) { story = i; $$('.entry').forEach((e, k) => { e.classList.toggle('open', k === i); e.firstChild.setAttribute('aria-expanded', k === i); }); }
 
+/* On first load the line runs from the first day to the latest. Any touch ends it. */
+let replaying = false;
+function replay() {
+  if (reduce.matches || step !== 0 || rows.length < 3) return; replaying = true; const from = performance.now() + 250;
+  requestAnimationFrame(function run(ms) { if (!replaying) return; const p = clamp((ms - from) / 1900), at = Math.round((1 - (1 - p) ** 3) * (rows.length - 1)); if (at !== day || !p) showDay(at); if (p < 1) requestAnimationFrame(run); else replaying = false; });
+}
+
 /* Light. Each canvas eases toward its target and only draws while it is on screen. */
 const lights = [], aim = { open: null, gap: null, end: null }, now = {};
 const wide = () => innerWidth >= 840;
 function lightFor() { const n = kept().net, full = SPREADS[spread] / 50; return { gap: 4 + full * (wide() ? 84 : 72), power: n > 0 ? .85 + .3 * clamp(n / 350) : .1, heat: n > 0 ? 1 : 0 }; }
-function targets() { aim.open = { gap: step === 0 ? 40 : 1.5, power: step === 0 ? 1 : .35, heat: 1 }; aim.gap = lightFor(); aim.end = { gap: step === LAST ? 2.5 : 30, power: step === LAST ? 1 : .6, heat: 1 }; }
+function targets() { aim.open = { gap: STEPS[step] === 'open' ? 40 : 1.5, power: STEPS[step] === 'open' ? 1 : .35, heat: 1 }; aim.gap = lightFor(); aim.end = { gap: step === LAST ? 2.5 : 30, power: step === LAST ? 1 : .6, heat: 1 }; }
 let clock = 0;
 function tick(ms) {
   const dt = Math.min(.05, (ms - clock) / 1000 || 0); clock = ms;
@@ -191,7 +198,7 @@ function tick(ms) {
 /* Moving between pages: native snap, with one page per wheel gesture. */
 function arrive(i) {
   if (i === step) return; step = i; const dark = DARK.has(i);
-  root.classList.toggle('onDark', dark); $('meta[name=theme-color]').content = dark ? '#08090b' : [3, 5, 6, 8].includes(i) ? '#f3f4f6' : '#ffffff';
+  root.classList.toggle('onDark', dark); $('meta[name=theme-color]').content = dark ? '#08090b' : ['sell', 'next', 'split', 'story'].includes(STEPS[i]) ? '#f3f4f6' : '#ffffff';
   $$('.page').forEach((p, k) => p.classList.toggle('on', k === i));
   const bar = $('.bar'); [...bar.children].forEach((x, k) => x.classList.toggle('on', k === i)); bar.setAttribute('aria-valuenow', i + 1); bar.setAttribute('aria-valuetext', NAMES()[i]); targets();
 }
@@ -213,7 +220,7 @@ addEventListener('keydown', (e) => {
 let held = null;
 const barTo = (x) => { const r = $('.bar').getBoundingClientRect(); return clamp(Math.floor((x - r.left - 8) / (r.width - 16) * (LAST + 1)), 0, LAST); };
 const chartTo = (x) => { const r = $('#chart').getBoundingClientRect(), pad = parseFloat(getComputedStyle($('#chart')).getPropertyValue('--pad')); showDay(Math.round(clamp((x - r.left - pad) / (r.width - pad * 2)) * (rows.length - 1))); };
-addEventListener('pointerdown', (e) => { held = e.target.closest('.bar') ? 'bar' : e.target.closest('#chart') ? 'chart' : null; if (held === 'bar') go(barTo(e.clientX)); if (held === 'chart') chartTo(e.clientX); });
+addEventListener('pointerdown', (e) => { if (replaying) { replaying = false; showDay(rows.length - 1); } held = e.target.closest('.bar') ? 'bar' : e.target.closest('#chart') ? 'chart' : null; if (held === 'bar') go(barTo(e.clientX)); if (held === 'chart') chartTo(e.clientX); });
 addEventListener('pointermove', (e) => { if (held === 'bar') { const i = barTo(e.clientX); if (i !== goal) { goal = i; go(i, false); } } if (held === 'chart') chartTo(e.clientX); });
 for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { held = null; goal = -1; });
 addEventListener('input', (e) => { if (e.target.id === 'spread') { spread = +e.target.value; showGap(); } if (e.target.id === 'price') { price = +e.target.value; showSplit(); } });
@@ -227,4 +234,4 @@ addEventListener('click', (e) => {
 });
 
 render(); size = $('.page').offsetHeight; requestAnimationFrame(tick);
-{ const old = { lot: 'open', odd: 'open', far: 'flip', market: 'flip', cost: 'gap', again: 'sell', stop: 'next', trend: 'days', total: 'days' }, id = location.hash.slice(1), at = STEPS.indexOf(old[id] || id); if (at > 0) go(at, false); }
+{ const old = { lot: 'open', odd: 'open', far: 'flip', market: 'flip', cost: 'gap', again: 'sell', stop: 'next', trend: 'days', total: 'days' }, id = location.hash.slice(1), at = STEPS.indexOf(old[id] || id); if (at > 0) go(at, false); else replay(); }
